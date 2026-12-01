@@ -18,12 +18,17 @@ function cleanName(line){
 }
 
 //lines with items most likely do not conntain any of these words
-const NOT_ITEM = /(sub\s*total|t?otal|tax|saving|reg(ular)?|change|cash|paid|net|items|mastercard|visa|amex|debit|credit)/i;
+const NOT_ITEM = /\b(sub\s*total|tax|savings?|reg(ular)?|change|cash|paid|net|items?|mastercard|visa|amex|debit|credit)\b/i;
+const TOTAL_LINE = /\bt?otal\b(?![^A-Za-z\n]*[A-Za-z]{2})/i;
+
+function isNotItem(line) {
+    return NOT_ITEM.test(line) || TOTAL_LINE.test(line);
+}
 
 function parseReceipt(lines) {
     const result = [];
     for (const line of lines){
-        if (NOT_ITEM.test(line) || !ITEM_PRICE.test(line)) continue; // items contain price text
+        if (isNotItem(line) || !ITEM_PRICE.test(line)) continue; // items contain price text
         result.push(cleanName(line));
     }
     return result.filter(Boolean);
